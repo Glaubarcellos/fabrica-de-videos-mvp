@@ -1,7 +1,8 @@
 /* ==========================================================================
    Fábrica de Vídeos — MVP Executivo | js/app.js
-   Casca principal, navegação 6 abas, Landing Page Comercial,
-   Preview Interativo do Site SEO (Habitese), Tour Guiado e Toasts.
+   Casca principal, navegação 7 abas (padrão Vídeos & Página Real),
+   Landing Page Comercial com mídia real, Preview Interativo do Site SEO
+   (Habitese), Tour Guiado (7 passos) e Toasts.
    ========================================================================== */
 
 (function () {
@@ -9,48 +10,55 @@
 
   window.FabricaMVP = window.FabricaMVP || {};
 
-  // Definição dos 6 capítulos do MVP Executivo
+  // Definição dos 7 capítulos do MVP Executivo
   var TABS = [
     {
-      id: 'landing',
+      id: 'demo-real',
       num: 1,
+      label: 'Vídeos & Página Real',
+      tourTitle: '1. Vídeos Reais (Google Flow) & Página do Cliente',
+      tourDesc: 'Assista ao vídeo explicativo oficial da Habitese, aos 4 vídeos MP4 reais (Flow + FFmpeg) e navegue pelas 3 visões reais: Comprador, Portal do Corretor e Nossa Operação.'
+    },
+    {
+      id: 'landing',
+      num: 2,
       label: 'Landing & Pacotes',
-      tourTitle: '1. Landing & Pacotes Comerciais',
+      tourTitle: '2. Landing & Pacotes Comerciais',
       tourDesc: 'Visão de negócio: transforme fotos de imóveis em vídeos, Site SEO e anúncios empacotados com entrada rápida e recorrência mensal.'
     },
     {
       id: 'simulador',
-      num: 2,
+      num: 3,
       label: 'Sistema Ao Vivo',
-      tourTitle: '2. Sistema Ao Vivo (Simulador Interativo)',
-      tourDesc: 'Teste o fluxo completo no imóvel-piloto da Habitese: agentes em ação, Quality Gate anti-alucinação, player 9:16/16:9 e aprovação humana.'
+      tourTitle: '3. Sistema Ao Vivo (Simulador Interativo)',
+      tourDesc: 'Teste o fluxo completo no imóvel-piloto da Habitese: agentes em ação, Quality Gate anti-alucinação, player MP4 real 9:16/16:9 e aprovação humana.'
     },
     {
       id: 'agentes',
-      num: 3,
+      num: 4,
       label: 'Agentes & Fluxo',
-      tourTitle: '3. Arquitetura de Agentes em 2 Planos',
+      tourTitle: '4. Arquitetura de Agentes em 2 Planos',
       tourDesc: 'Entenda como a VPS barata controla a operação e a GPU sob demanda só liga na hora do lote — com plugue trocável via providers.yaml.'
     },
     {
       id: 'operacao',
-      num: 4,
+      num: 5,
       label: 'Operação & Redes',
-      tourTitle: '4. Operação Diária & Motor de Redes Próprias',
+      tourTitle: '5. Operação Diária & Motor de Redes Próprias',
       tourDesc: 'Veja como 1 pessoa opera 10 vídeos/dia em ~30 minutos e como a mesma máquina abastece nossas 4 marcas próprias com placar de 48h.'
     },
     {
       id: 'ferramentas',
-      num: 5,
+      num: 6,
       label: 'Grátis vs. Pago',
-      tourTitle: '5. Matriz de Ferramentas (Grátis, Pagas e Vetadas)',
+      tourTitle: '6. Matriz de Ferramentas (Grátis, Pagas e Vetadas)',
       tourDesc: 'Transparência total da Fase 0: 100% open source comercial onde é possível, apenas 4 custos sob demanda e veto a ferramentas arriscadas.'
     },
     {
       id: 'escala',
-      num: 6,
+      num: 7,
       label: 'Escala & Lucro',
-      tourTitle: '6. Roadmap de Escala & Calculadora Financeira',
+      tourTitle: '7. Roadmap de Escala & Calculadora Financeira',
       tourDesc: 'Explore os 4 estágios de crescimento e mova os sliders da calculadora para simular faturamento, MRR, custos de GPU e margem líquida.'
     }
   ];
@@ -160,7 +168,7 @@
 
   // Estado interno da aplicação
   var appState = {
-    activeTab: 'landing',
+    activeTab: 'demo-real',
     navOptions: {},
     tourActive: false,
     inlineTourTimer: null,
@@ -171,6 +179,42 @@
     modalPlaying: false,
     modalInspectorTab: null
   };
+
+  // Mídia real (Google Flow + fotos fotorrealistas) usada na Landing e no Modal SEO
+  var REAL_MEDIA_ITEMS = [
+    {
+      id: 'video',
+      kind: 'video',
+      label: 'Vídeo Tour (Flow)',
+      src: 'assets/videos/casa-tour-flow.mp4',
+      thumb: 'assets/images/casa-1-fachada.jpg',
+      badge: '▶ MP4 Real'
+    },
+    {
+      id: 'fachada',
+      kind: 'image',
+      label: 'Fachada & Piscina',
+      src: 'assets/images/casa-1-fachada.jpg',
+      thumb: 'assets/images/casa-1-fachada.jpg',
+      badge: 'Foto Real'
+    },
+    {
+      id: 'living',
+      kind: 'image',
+      label: 'Living & Cozinha',
+      src: 'assets/images/casa-2-living.jpg',
+      thumb: 'assets/images/casa-2-living.jpg',
+      badge: 'Foto Real'
+    },
+    {
+      id: 'loteamento',
+      kind: 'image',
+      label: 'Condomínio Pronto',
+      src: 'assets/images/loteamento-3-pronto.jpg',
+      thumb: 'assets/images/loteamento-3-pronto.jpg',
+      badge: 'Foto Real'
+    }
+  ];
 
   // Helpers seguros
   function escapeHtml(value) {
@@ -295,8 +339,18 @@
   }
 
   // =========================================================================
-  // 2. Renderização da Aba 1 — Landing Page Comercial & Pacotes
+  // 2. Renderização da Aba 2 — Landing Page Comercial & Pacotes
   // =========================================================================
+
+  function pauseVideosIn(el) {
+    if (!el || !el.querySelectorAll) return;
+    var vids = el.querySelectorAll('video');
+    for (var i = 0; i < vids.length; i++) {
+      try {
+        if (typeof vids[i].pause === 'function') vids[i].pause();
+      } catch (e) { /* ignora em ambientes sem player nativo */ }
+    }
+  }
 
   function stopInlineSeoTour() {
     if (appState.inlineTourTimer) {
@@ -304,6 +358,63 @@
       appState.inlineTourTimer = null;
     }
     appState.inlinePlaying = false;
+    pauseVideosIn(document.getElementById('tab-root'));
+  }
+
+  function buildRealMediaStageHtml(prefix, activeId) {
+    var selected = REAL_MEDIA_ITEMS[0];
+    for (var i = 0; i < REAL_MEDIA_ITEMS.length; i++) {
+      if (REAL_MEDIA_ITEMS[i].id === activeId) {
+        selected = REAL_MEDIA_ITEMS[i];
+        break;
+      }
+    }
+    if (selected.kind === 'video') {
+      return (
+        '<video id="' + prefix + '-video-el" class="seo-real-video" controls playsinline preload="metadata" poster="' + escapeHtml(selected.thumb) + '">' +
+          '<source src="' + escapeHtml(selected.src) + '" type="video/mp4">' +
+          'Seu navegador não suporta reprodução de vídeo MP4.' +
+        '</video>'
+      );
+    }
+    return (
+      '<img src="' + escapeHtml(selected.src) + '" alt="' + escapeHtml(selected.label) + '" class="real-photo-stage">'
+    );
+  }
+
+  function buildRealMediaThumbsHtml(prefix, activeId) {
+    return (
+      '<div class="real-thumb-strip-4">' +
+        REAL_MEDIA_ITEMS.map(function (item) {
+          var isAct = item.id === activeId;
+          return (
+            '<button type="button" class="real-thumb-btn' + (isAct ? ' active' : '') + '" data-' + prefix + '-media="' + escapeHtml(item.id) + '">' +
+              '<img src="' + escapeHtml(item.thumb) + '" alt="' + escapeHtml(item.label) + '" loading="lazy">' +
+              (item.kind === 'video' ? '<span class="real-thumb-play-badge">▶ MP4</span>' : '') +
+              '<span class="real-thumb-label">' + escapeHtml(item.label) + '</span>' +
+            '</button>'
+          );
+        }).join('') +
+      '</div>'
+    );
+  }
+
+  function bindRealMediaSwitcher(rootEl, prefix) {
+    if (!rootEl) return;
+    var stage = rootEl.querySelector('#' + prefix + '-stage');
+    var btns = rootEl.querySelectorAll('[data-' + prefix + '-media]');
+    if (!stage || !btns.length) return;
+
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].addEventListener('click', function () {
+        var mediaId = this.getAttribute('data-' + prefix + '-media');
+        pauseVideosIn(stage);
+        stage.innerHTML = buildRealMediaStageHtml(prefix, mediaId);
+        for (var j = 0; j < btns.length; j++) {
+          btns[j].classList.toggle('active', btns[j] === this);
+        }
+      });
+    }
   }
 
   function renderLandingView(container) {
@@ -419,54 +530,53 @@
               'Uma fábrica automatizada em 2 planos (VPS barata + GPU sob demanda) que entrega pacotes de alto valor para imobiliárias e corretores — com margem de escala, <strong>hospedagem SEO a R$ 0/mês</strong> e aprovação humana em cada publicação.' +
             '</p>' +
             '<div class="hero-ctas">' +
+              '<button type="button" class="btn btn-success btn-lg" id="hero-cta-real">' +
+                '🎬 Ver Todos os Vídeos Reais &amp; Página do Cliente' +
+              '</button>' +
               '<button type="button" class="btn btn-primary btn-lg" id="hero-cta-sim">' +
                 '▶ Testar o Sistema Agora' +
               '</button>' +
-              '<button type="button" class="btn btn-success btn-lg" id="hero-cta-seo">' +
-                '🌐 Ver Preview do Site SEO (Habitese)' +
+              '<button type="button" class="btn btn-secondary btn-lg" id="hero-cta-seo">' +
+                '🌐 Preview do Site SEO (Habitese)' +
               '</button>' +
             '</div>' +
             '<div class="hero-trust-row">' +
-              '<span class="hero-trust-item"><span class="check">✓</span> 100% licenças comerciais validadas</span>' +
+              '<span class="hero-trust-item"><span class="check">✓</span> Vídeos MP4 reais gerados no Google Flow</span>' +
               '<span class="hero-trust-item"><span class="check">✓</span> Quality Gate anti-alucinação em imóveis</span>' +
               '<span class="hero-trust-item"><span class="check">✓</span> Meta/Google Ads sempre em PAUSED</span>' +
             '</div>' +
           '</div>' +
 
-          '<div class="hero-flow-card">' +
-            '<div class="hero-flow-header">' +
-              '<strong style="font-size:0.92rem;">Do celular do corretor ao lead no WhatsApp</strong>' +
-              '<span class="badge badge-green">~30 min/dia</span>' +
+          '<div class="hero-media-card">' +
+            '<div class="real-media-topbar">' +
+              '<strong style="font-size:0.9rem;">🎬 Vídeo Explicativo Real — Habitese</strong>' +
+              '<span class="badge badge-green">Google Flow · PT-BR</span>' +
             '</div>' +
-            '<div class="flow-step-list">' +
-              '<div class="flow-step-item">' +
-                '<span class="flow-step-icon indigo">1</span>' +
-                '<div class="flow-step-body">' +
-                  '<strong>Entrada Simples (Fotos + Ficha)</strong>' +
-                  '<span>Planilha, pasta ou painel web — sem edição manual</span>' +
-                '</div>' +
-              '</div>' +
-              '<div class="flow-step-item">' +
-                '<span class="flow-step-icon indigo">2</span>' +
-                '<div class="flow-step-body">' +
-                  '<strong>Agentes em Lote (Tour + Voz + Avatar)</strong>' +
-                  '<span>Quality Gate reprova qualquer distorção de móveis</span>' +
-                '</div>' +
-              '</div>' +
-              '<div class="flow-step-item">' +
-                '<span class="flow-step-icon green">3</span>' +
-                '<div class="flow-step-body">' +
-                  '<strong>Site SEO Automático (Astro)</strong>' +
-                  '<span>Página indexável no Google + WhatsApp rastreado</span>' +
-                '</div>' +
-              '</div>' +
-              '<div class="flow-step-item">' +
-                '<span class="flow-step-icon amber">4</span>' +
-                '<div class="flow-step-body">' +
-                  '<strong>Posts + Rascunhos Meta/Google Ads</strong>' +
-                  '<span>Fila humana aprova antes de publicar ou gastar verba</span>' +
-                '</div>' +
-              '</div>' +
+            '<div class="real-video-frame">' +
+              '<video class="real-video-el" controls playsinline preload="metadata" poster="assets/images/casa-1-fachada.jpg">' +
+                '<source src="assets/videos/habitese-explicativo.mp4" type="video/mp4">' +
+                'Seu navegador não suporta reprodução de vídeo MP4.' +
+              '</video>' +
+            '</div>' +
+            '<div class="real-thumb-strip">' +
+              '<button type="button" class="real-thumb-btn js-go-demo-real" title="Abrir galeria e página real do cliente">' +
+                '<img src="assets/images/casa-1-fachada.jpg" alt="Fachada e piscina real" loading="lazy">' +
+                '<span class="real-thumb-label">Fachada &amp; Piscina</span>' +
+              '</button>' +
+              '<button type="button" class="real-thumb-btn js-go-demo-real" title="Abrir galeria e página real do cliente">' +
+                '<img src="assets/images/casa-2-living.jpg" alt="Living e cozinha gourmet real" loading="lazy">' +
+                '<span class="real-thumb-label">Living &amp; Cozinha</span>' +
+              '</button>' +
+              '<button type="button" class="real-thumb-btn js-go-demo-real" title="Abrir galeria e página real do cliente">' +
+                '<img src="assets/images/loteamento-3-pronto.jpg" alt="Condomínio pronto real" loading="lazy">' +
+                '<span class="real-thumb-label">Loteamento Pronto</span>' +
+              '</button>' +
+            '</div>' +
+            '<div class="hero-mini-steps">' +
+              '<div class="hero-mini-step"><span class="flow-step-icon indigo">1</span><div><strong>Fotos + Ficha</strong><span>Sem edição manual</span></div></div>' +
+              '<div class="hero-mini-step"><span class="flow-step-icon indigo">2</span><div><strong>Flow/GPU + QG</strong><span>Zero distorção</span></div></div>' +
+              '<div class="hero-mini-step"><span class="flow-step-icon green">3</span><div><strong>Site SEO Astro</strong><span>R$ 0/mês infra</span></div></div>' +
+              '<div class="hero-mini-step"><span class="flow-step-icon amber">4</span><div><strong>Social + Ads</strong><span>Aprovação humana</span></div></div>' +
             '</div>' +
           '</div>' +
         '</div>' +
@@ -530,23 +640,12 @@
             '</div>' +
 
             '<div class="habitese-listing-grid">' +
-              // Player embutido do vídeo tour
+              // Player embutido real (MP4 Google Flow) + Galeria de Fotos Reais
               '<div>' +
-                '<div class="seo-video-stage" id="inline-seo-video" role="button" tabindex="0" aria-label="Reproduzir preview do vídeo tour">' +
-                  '<div class="seo-video-scene seo-scene-room-0" id="inline-seo-scene"></div>' +
-                  '<div class="seo-video-blueprint"></div>' +
-                  '<div class="seo-video-overlay">' +
-                    '<div class="seo-video-top">' +
-                      '<span class="badge badge-indigo" id="inline-seo-room-badge">Cena 1/' + prop.scenes.length + ' · ' + escapeHtml(firstScene.name) + '</span>' +
-                      '<span class="badge badge-green">Vídeo Tour 16:9</span>' +
-                    '</div>' +
-                    '<div class="seo-video-center-play" id="inline-seo-play-pill">▶ Assistir Vídeo Tour</div>' +
-                    '<div class="seo-video-caption">' +
-                      '<span id="inline-seo-caption">' + escapeHtml(firstScene.captionLine || firstScene.caption || firstScene.camera || 'Tour gerado a partir das fotos reais.') + '</span>' +
-                      '<span class="badge badge-amber" style="flex-shrink:0;">HD</span>' +
-                    '</div>' +
-                  '</div>' +
+                '<div class="real-video-frame" id="inline-seo-stage">' +
+                  buildRealMediaStageHtml('inline-seo', 'video') +
                 '</div>' +
+                buildRealMediaThumbsHtml('inline-seo', 'video') +
               '</div>' +
 
               // Card de detalhes + WhatsApp
@@ -577,6 +676,20 @@
       '</section>';
 
     // Bind eventos da Landing Page
+    var heroRealBtn = document.getElementById('hero-cta-real');
+    if (heroRealBtn) {
+      heroRealBtn.addEventListener('click', function () {
+        navigate('demo-real');
+      });
+    }
+
+    var goDemoRealBtns = container.querySelectorAll('.js-go-demo-real');
+    for (var g = 0; g < goDemoRealBtns.length; g++) {
+      goDemoRealBtns[g].addEventListener('click', function () {
+        navigate('demo-real');
+      });
+    }
+
     var heroSimBtn = document.getElementById('hero-cta-sim');
     if (heroSimBtn) {
       heroSimBtn.addEventListener('click', function () {
@@ -620,56 +733,8 @@
       });
     }
 
-    // Mini player clicável no preview inline da Landing
-    var inlineVideo = document.getElementById('inline-seo-video');
-    if (inlineVideo) {
-      function toggleInlinePlay() {
-        var stage = document.getElementById('inline-seo-video');
-        var sceneEl = document.getElementById('inline-seo-scene');
-        var badgeEl = document.getElementById('inline-seo-room-badge');
-        var capEl = document.getElementById('inline-seo-caption');
-        var pillEl = document.getElementById('inline-seo-play-pill');
-        if (!stage) return;
-
-        if (appState.inlinePlaying) {
-          stopInlineSeoTour();
-          stage.classList.remove('playing');
-          if (pillEl) pillEl.textContent = '▶ Assistir Vídeo Tour';
-          return;
-        }
-
-        appState.inlinePlaying = true;
-        stage.classList.add('playing');
-        if (pillEl) pillEl.textContent = '❚❚ Pausar Tour';
-
-        function applyScene(idx) {
-          var s = prop.scenes[idx % prop.scenes.length] || firstScene;
-          if (sceneEl) {
-            sceneEl.className = 'seo-video-scene seo-scene-room-' + (idx % 4);
-          }
-          if (badgeEl) {
-            badgeEl.textContent = 'Cena ' + ((idx % prop.scenes.length) + 1) + '/' + prop.scenes.length + ' · ' + (s.name || 'Ambiente');
-          }
-          if (capEl) {
-            capEl.textContent = s.captionLine || s.caption || s.camera || 'Tour gerado a partir das fotos reais do imóvel.';
-          }
-        }
-
-        applyScene(appState.inlineSceneIdx);
-        appState.inlineTourTimer = setInterval(function () {
-          appState.inlineSceneIdx = (appState.inlineSceneIdx + 1) % prop.scenes.length;
-          applyScene(appState.inlineSceneIdx);
-        }, 2800);
-      }
-
-      inlineVideo.addEventListener('click', toggleInlinePlay);
-      inlineVideo.addEventListener('keydown', function (ev) {
-        if (ev.key === 'Enter' || ev.key === ' ') {
-          ev.preventDefault();
-          toggleInlinePlay();
-        }
-      });
-    }
+    // Troca entre Vídeo Tour MP4 real e 3 fotos reais no preview inline da Landing
+    bindRealMediaSwitcher(container, 'inline-seo');
   }
 
   // =========================================================================
@@ -685,7 +750,10 @@
     appState.modalInspectorTab = null;
 
     var root = document.getElementById('seo-modal-root');
-    if (root) root.innerHTML = '';
+    if (root) {
+      pauseVideosIn(root);
+      root.innerHTML = '';
+    }
     document.body.style.overflow = '';
   }
 
@@ -784,23 +852,12 @@
                 '</div>' +
 
                 '<div class="habitese-listing-grid">' +
-                  // Esquerda: Player + Destaques + Inspetor Técnico
+                  // Esquerda: Player MP4 Real + Galeria de Fotos Reais + Inspetor Técnico
                   '<div>' +
-                    '<div class="seo-video-stage playing" id="modal-seo-video" role="button" tabindex="0" aria-label="Alternar reprodução do vídeo tour">' +
-                      '<div class="seo-video-scene seo-scene-room-0" id="modal-seo-scene"></div>' +
-                      '<div class="seo-video-blueprint"></div>' +
-                      '<div class="seo-video-overlay">' +
-                        '<div class="seo-video-top">' +
-                          '<span class="badge badge-indigo" id="modal-seo-room-badge">Cena 1/' + prop.scenes.length + ' · ' + escapeHtml(firstScene.name) + '</span>' +
-                          '<span class="badge badge-green">Qualidade Validada (M2)</span>' +
-                        '</div>' +
-                        '<div class="seo-video-center-play" id="modal-seo-play-pill">❚❚ Pausar Vídeo Tour</div>' +
-                        '<div class="seo-video-caption">' +
-                          '<span id="modal-seo-caption">' + escapeHtml(firstScene.captionLine || firstScene.caption || firstScene.camera || 'Tour gerado a partir das fotos reais.') + '</span>' +
-                          '<span class="badge badge-amber" style="flex-shrink:0;">16:9</span>' +
-                        '</div>' +
-                      '</div>' +
+                    '<div class="real-video-frame" id="modal-seo-stage">' +
+                      buildRealMediaStageHtml('modal-seo', 'video') +
                     '</div>' +
+                    buildRealMediaThumbsHtml('modal-seo', 'video') +
 
                     '<div class="seo-inspector-box" id="modal-seo-inspector">' +
                       '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;">' +
@@ -848,47 +905,8 @@
 
     document.body.style.overflow = 'hidden';
 
-    // Inicia animação suave do tour dentro do modal
-    appState.modalSceneIdx = 0;
-    appState.modalPlaying = true;
-
-    function updateModalScene(idx) {
-      var s = prop.scenes[idx % prop.scenes.length] || firstScene;
-      var sceneEl = document.getElementById('modal-seo-scene');
-      var badgeEl = document.getElementById('modal-seo-room-badge');
-      var capEl = document.getElementById('modal-seo-caption');
-      if (sceneEl) sceneEl.className = 'seo-video-scene seo-scene-room-' + (idx % 4);
-      if (badgeEl) badgeEl.textContent = 'Cena ' + ((idx % prop.scenes.length) + 1) + '/' + prop.scenes.length + ' · ' + (s.name || 'Ambiente');
-      if (capEl) capEl.textContent = s.captionLine || s.caption || s.camera || 'Tour gerado a partir das fotos reais.';
-    }
-
-    function startModalTimer() {
-      if (appState.modalTourTimer) clearInterval(appState.modalTourTimer);
-      appState.modalTourTimer = setInterval(function () {
-        appState.modalSceneIdx = (appState.modalSceneIdx + 1) % prop.scenes.length;
-        updateModalScene(appState.modalSceneIdx);
-      }, 2800);
-    }
-    startModalTimer();
-
-    var modalVideo = document.getElementById('modal-seo-video');
-    if (modalVideo) {
-      modalVideo.addEventListener('click', function () {
-        var pill = document.getElementById('modal-seo-play-pill');
-        if (appState.modalPlaying) {
-          appState.modalPlaying = false;
-          clearInterval(appState.modalTourTimer);
-          appState.modalTourTimer = null;
-          modalVideo.classList.remove('playing');
-          if (pill) pill.textContent = '▶ Continuar Vídeo Tour';
-        } else {
-          appState.modalPlaying = true;
-          modalVideo.classList.add('playing');
-          if (pill) pill.textContent = '❚❚ Pausar Vídeo Tour';
-          startModalTimer();
-        }
-      });
-    }
+    // Liga a troca entre Vídeo Tour MP4 real e 3 fotos reais no modal
+    bindRealMediaSwitcher(root, 'modal-seo');
 
     // Inspetor interativo dos selos de SEO
     var inspectBtns = root.querySelectorAll('.js-seo-inspect');
@@ -1060,37 +1078,43 @@
     var api = window.FabricaMVP || {};
 
     try {
-      if (targetTab.id === 'landing') {
+      if (targetTab.id === 'demo-real') {
+        if (typeof api.renderRealShowcaseView === 'function') {
+          api.renderRealShowcaseView(root, appState.navOptions);
+        } else {
+          renderMissingModuleNotice(root, '1. Vídeos & Página Real', 'renderRealShowcaseView');
+        }
+      } else if (targetTab.id === 'landing') {
         renderLandingView(root);
       } else if (targetTab.id === 'simulador') {
         if (typeof api.renderSimulator === 'function') {
           api.renderSimulator(root, appState.navOptions);
         } else {
-          renderMissingModuleNotice(root, '2. Sistema Ao Vivo', 'renderSimulator');
+          renderMissingModuleNotice(root, '3. Sistema Ao Vivo', 'renderSimulator');
         }
       } else if (targetTab.id === 'agentes') {
         if (typeof api.renderAgentsView === 'function') {
           api.renderAgentsView(root);
         } else {
-          renderMissingModuleNotice(root, '3. Agentes & Fluxo', 'renderAgentsView');
+          renderMissingModuleNotice(root, '4. Agentes & Fluxo', 'renderAgentsView');
         }
       } else if (targetTab.id === 'operacao') {
         if (typeof api.renderOperationGrowthView === 'function') {
           api.renderOperationGrowthView(root);
         } else {
-          renderMissingModuleNotice(root, '4. Operação & Redes', 'renderOperationGrowthView');
+          renderMissingModuleNotice(root, '5. Operação & Redes', 'renderOperationGrowthView');
         }
       } else if (targetTab.id === 'ferramentas') {
         if (typeof api.renderToolsView === 'function') {
           api.renderToolsView(root);
         } else {
-          renderMissingModuleNotice(root, '5. Grátis vs. Pago', 'renderToolsView');
+          renderMissingModuleNotice(root, '6. Grátis vs. Pago', 'renderToolsView');
         }
       } else if (targetTab.id === 'escala') {
         if (typeof api.renderScaleView === 'function') {
           api.renderScaleView(root);
         } else {
-          renderMissingModuleNotice(root, '6. Escala & Lucro', 'renderScaleView');
+          renderMissingModuleNotice(root, '7. Escala & Lucro', 'renderScaleView');
         }
 
         // Monta a Calculadora Financeira no slot obrigatório
@@ -1130,7 +1154,7 @@
   }
 
   // =========================================================================
-  // 5. Tour Guiado de 6 Passos
+  // 5. Tour Guiado de 7 Passos
   // =========================================================================
 
   function updateTourBar() {
@@ -1179,7 +1203,7 @@
   function startTour() {
     appState.tourActive = true;
     updateTourBar();
-    showToast('Tour guiado ativado! Use Anterior/Próximo para percorrer os 6 capítulos.', 'info');
+    showToast('Tour guiado ativado! Use Anterior/Próximo para percorrer os 7 capítulos.', 'info');
   }
 
   function closeTour() {
@@ -1202,7 +1226,7 @@
     if (updatedEl && meta.updatedAt) updatedEl.textContent = meta.updatedAt;
     if (noticeEl && meta.rigorNotice) noticeEl.textContent = meta.rigorNotice;
 
-    // Clique nas 6 abas
+    // Clique nas 7 abas
     var tabBtns = document.querySelectorAll('.tab-btn[data-tab]');
     for (var i = 0; i < tabBtns.length; i++) {
       tabBtns[i].addEventListener('click', function () {
@@ -1210,12 +1234,12 @@
       });
     }
 
-    // Logo volta para Landing
+    // Logo volta para a aba padrão (Vídeos & Página Real)
     var homeLink = document.getElementById('brand-home-link');
     if (homeLink) {
       homeLink.addEventListener('click', function (ev) {
         ev.preventDefault();
-        navigate('landing');
+        navigate('demo-real');
       });
     }
 
@@ -1285,9 +1309,9 @@
       }
     });
 
-    // Render inicial (respeita hash se o link já apontar para uma aba)
+    // Render inicial (respeita hash se o link já apontar para uma aba; padrão: demo-real)
     var initialHash = (window.location.hash || '').replace(/^#/, '');
-    var validInitial = 'landing';
+    var validInitial = 'demo-real';
     for (var k = 0; k < TABS.length; k++) {
       if (TABS[k].id === initialHash) {
         validInitial = initialHash;

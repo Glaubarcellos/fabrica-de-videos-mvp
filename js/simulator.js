@@ -169,6 +169,33 @@
     }
   };
 
+  var SIM_VIDEO_CLIPS = [
+    {
+      id: 'casa',
+      label: '🏠 Tour da Casa (Flow)',
+      shortLabel: 'Tour da Casa',
+      src: 'assets/videos/casa-tour-flow.mp4',
+      poster: 'assets/images/casa-1-fachada.jpg',
+      hasSpeech: false
+    },
+    {
+      id: 'loteamento',
+      label: '🏗️ Loteamento Time-lapse (Flow)',
+      shortLabel: 'Loteamento Time-lapse',
+      src: 'assets/videos/loteamento-flow.mp4',
+      poster: 'assets/images/loteamento-3-pronto.jpg',
+      hasSpeech: false
+    },
+    {
+      id: 'apresentadora',
+      label: '🎙️ Apresentadora PT-BR (Flow)',
+      shortLabel: 'Apresentadora PT-BR',
+      src: 'assets/videos/apresentadora-habitese-flow.mp4',
+      poster: 'assets/images/avatar-apresentadora.jpg',
+      hasSpeech: true
+    }
+  ];
+
   function getNormalizedData() {
     var raw = (window.FabricaMVP && window.FabricaMVP.DATA) || {};
     var meta = raw.meta || {};
@@ -459,20 +486,18 @@
       '.sim-tel-v { font-size: 0.95rem; font-weight: 700; color: #f8fafc; margin-top: 0.2rem; word-break: break-all; }',
       '.sim-tel-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.76rem; color: #a5b4fc; }',
 
-      /* ===== Video Player ===== */
+      /* ===== Video Player (Real MP4 Google Flow + Overlays) ===== */
       '.sim-player-layout { display: grid; grid-template-columns: minmax(270px, 380px) minmax(0, 1fr); gap: 1.25rem; align-items: start; }',
       '.sim-player-layout.is-wide { grid-template-columns: minmax(320px, 520px) minmax(0, 1fr); }',
       '.sim-player-shell { display: flex; flex-direction: column; align-items: center; gap: 0.75rem; }',
-      '.sim-stage { position: relative; width: 100%; max-width: 310px; aspect-ratio: 9 / 16; border-radius: 18px; overflow: hidden; background: #060913; border: 2px solid rgba(148,163,184,0.28); box-shadow: 0 22px 50px rgba(0,0,0,0.55); transition: aspect-ratio 0.35s ease, max-width 0.35s ease; }',
+      '.sim-clip-switcher { display: flex; flex-wrap: wrap; gap: 0.4rem; justify-content: center; width: 100%; }',
+      '.sim-clip-btn { font-size: 0.73rem; padding: 0.34rem 0.68rem; border-radius: 999px; border: 1px solid rgba(148,163,184,0.24); background: rgba(15,23,42,0.82); color: #cbd5e1; cursor: pointer; font-weight: 600; transition: all 0.16s ease; }',
+      '.sim-clip-btn:hover { border-color: rgba(99,102,241,0.58); color: #ffffff; }',
+      '.sim-clip-btn.is-active { background: rgba(16,185,129,0.18); border-color: #10b981; color: #d1fae5; box-shadow: 0 0 0 1px rgba(16,185,129,0.28); }',
+      '.sim-stage { position: relative; width: 100%; max-width: 310px; aspect-ratio: 9 / 16; border-radius: 18px; overflow: hidden; background: #060913; border: 2px solid rgba(148,163,184,0.28); box-shadow: 0 22px 50px rgba(0,0,0,0.55); transition: aspect-ratio 0.35s ease, max-width 0.35s ease; cursor: pointer; }',
       '.sim-stage.is-16-9 { max-width: 100%; aspect-ratio: 16 / 9; }',
-      '.sim-scene-layer { position: absolute; inset: 0; opacity: 0; transition: opacity 0.65s ease; pointer-events: none; overflow: hidden; }',
-      '.sim-scene-layer.is-active { opacity: 1; }',
-      '.sim-scene-kb { position: absolute; inset: -6%; width: 112%; height: 112%; transform-origin: center center; animation: simKenBurnsA 7s ease-in-out infinite alternate; animation-play-state: paused; }',
-      '.sim-stage.is-playing .sim-scene-layer.is-active .sim-scene-kb { animation-play-state: running; }',
-      '.sim-scene-layer[data-kb="b"] .sim-scene-kb { animation-name: simKenBurnsB; }',
-      '@keyframes simKenBurnsA { 0%{ transform: scale(1.0) translate(0%, 0%); } 100%{ transform: scale(1.12) translate(-2.5%, -1.8%); } }',
-      '@keyframes simKenBurnsB { 0%{ transform: scale(1.09) translate(-2%, 1.5%); } 100%{ transform: scale(1.01) translate(2%, -1.5%); } }',
-      '.sim-stage-vignette { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(6,9,19,0.68) 0%, rgba(6,9,19,0.08) 32%, rgba(6,9,19,0.18) 60%, rgba(6,9,19,0.88) 100%); pointer-events: none; }',
+      '.sim-real-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; background: #060913; }',
+      '.sim-stage-vignette { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(6,9,19,0.58) 0%, rgba(6,9,19,0.04) 30%, rgba(6,9,19,0.12) 64%, rgba(6,9,19,0.84) 100%); pointer-events: none; z-index: 1; }',
 
       /* Player overlays */
       '.sim-ov-top { position: absolute; top: 12px; left: 12px; right: 12px; display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; z-index: 3; }',
@@ -489,12 +514,15 @@
       '.sim-caption-box { display: inline-block; padding: 0.42rem 0.72rem; border-radius: 10px; background: rgba(7,11,22,0.84); border: 1px solid rgba(255,255,255,0.12); color: #fff; font-size: 0.84rem; font-weight: 700; line-height: 1.35; text-shadow: 0 1px 2px rgba(0,0,0,0.8); }',
       '.sim-caption-hi { color: #34d399; }',
 
-      /* Avatar PiP & Fullscreen */
-      '.sim-avatar-pip { position: absolute; right: 12px; bottom: 52px; width: 78px; height: 104px; border-radius: 14px; overflow: hidden; border: 2px solid #10b981; background: linear-gradient(160deg, #1e293b, #0f172a); z-index: 5; box-shadow: 0 8px 24px rgba(0,0,0,0.5); display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }',
+      /* Avatar PiP & Fullscreen (Foto fotorrealista real) */
+      '.sim-avatar-pip { position: absolute; right: 12px; bottom: 52px; width: 78px; height: 104px; border-radius: 14px; overflow: hidden; border: 2px solid #10b981; background: #0f172a; z-index: 5; box-shadow: 0 8px 24px rgba(0,0,0,0.55); display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }',
       '.sim-stage.is-16-9 .sim-avatar-pip { width: 88px; height: 96px; bottom: 48px; }',
-      '.sim-avatar-full { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; background: radial-gradient(circle at 50% 35%, rgba(99,102,241,0.38), rgba(11,16,32,0.88)); }',
-      '.sim-avatar-badge { position: absolute; bottom: 3px; left: 3px; right: 3px; text-align: center; font-size: 0.56rem; font-weight: 700; padding: 2px 3px; border-radius: 5px; background: rgba(16,185,129,0.92); color: #052e16; }',
-      '.sim-voice-bars { position: absolute; top: 6px; right: 6px; display: flex; gap: 2px; align-items: flex-end; height: 12px; }',
+      '.sim-avatar-photo { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; }',
+      '.sim-avatar-full { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.45rem; background: radial-gradient(circle at 50% 35%, rgba(99,102,241,0.38), rgba(11,16,32,0.86)); backdrop-filter: blur(4px); }',
+      '.sim-avatar-full-photo { width: 156px; height: 156px; border-radius: 50%; object-fit: cover; object-position: top center; border: 3px solid #10b981; box-shadow: 0 12px 32px rgba(16,185,129,0.34); display: block; }',
+      '.sim-stage.is-16-9 .sim-avatar-full-photo { width: 112px; height: 112px; }',
+      '.sim-avatar-badge { position: absolute; bottom: 3px; left: 3px; right: 3px; text-align: center; font-size: 0.56rem; font-weight: 800; padding: 2px 3px; border-radius: 5px; background: rgba(16,185,129,0.92); color: #052e16; }',
+      '.sim-voice-bars { position: absolute; top: 5px; right: 5px; display: flex; gap: 2px; align-items: flex-end; height: 14px; padding: 2px 4px; border-radius: 6px; background: rgba(7,11,22,0.72); z-index: 2; }',
       '.sim-voice-bars span { width: 2.5px; background: #34d399; border-radius: 2px; height: 4px; }',
       '.sim-stage.is-playing .sim-voice-bars span:nth-child(1) { animation: simEq 0.55s infinite ease-in-out; }',
       '.sim-stage.is-playing .sim-voice-bars span:nth-child(2) { animation: simEq 0.42s 0.1s infinite ease-in-out; }',
@@ -814,7 +842,9 @@
       billedGpuSeconds: 0,
       estimatedOrderCostBrl: 0,
 
-      // Player state
+      // Player state (vídeo MP4 real Google Flow)
+      activeVideoId: 'casa', // 'casa' | 'loteamento' | 'apresentadora'
+      isMuted: true,
       aspect: '9:16', // '9:16' | '16:9'
       isPlaying: false,
       currentTime: 0,
@@ -839,11 +869,29 @@
       pipelineTimers = [];
     }
 
+    function getActiveClip() {
+      return (
+        SIM_VIDEO_CLIPS.find(function (c) {
+          return c.id === state.activeVideoId;
+        }) || SIM_VIDEO_CLIPS[0]
+      );
+    }
+
+    function pauseStageVideo() {
+      var vid = container.querySelector('#sim-real-video');
+      if (vid && typeof vid.pause === 'function') {
+        try {
+          vid.pause();
+        } catch (e) { /* silencioso */ }
+      }
+    }
+
     function stopPlayerTimer() {
       if (playerInterval) {
         clearInterval(playerInterval);
         playerInterval = null;
       }
+      pauseStageVideo();
       state.isPlaying = false;
     }
 
@@ -1369,6 +1417,8 @@
       state.billedGpuSeconds = 0;
       state.estimatedOrderCostBrl = 0;
       state.idempotencyKey = generateIdempotencyKey('habitese', initialPkg);
+      state.activeVideoId = 'casa';
+      state.isMuted = true;
       state.currentTime = 0;
       state.qgState = [
         { id: 1, room: 'Sala de Estar', camera: 'Dolly In suave', status: 'pending', dino: '—', lpips: '—', ssim: '—', note: 'Aguardando M2' },
@@ -1385,13 +1435,47 @@
     }
 
     // =========================================================================
-    // 7. MOTOR DE REPRODUÇÃO DO PLAYER DE VÍDEO (PLAY/PAUSE/CENAS)
+    // 7. MOTOR DE REPRODUÇÃO DO PLAYER DE VÍDEO REAL MP4 (PLAY/PAUSE/CENAS)
     // =========================================================================
 
+    function syncVideoSeek(ratio) {
+      var vid = container.querySelector('#sim-real-video');
+      if (vid && isFinite(vid.duration) && vid.duration > 0.5) {
+        try {
+          vid.currentTime = Math.max(0, Math.min(vid.duration - 0.05, ratio * vid.duration));
+        } catch (e) { /* ignora antes de metadata carregar */ }
+      }
+    }
+
     function startPlayback(fromZero) {
-      if (fromZero) state.currentTime = 0;
+      if (fromZero) {
+        state.currentTime = 0;
+        syncVideoSeek(0);
+      }
       if (playerInterval) clearInterval(playerInterval);
       state.isPlaying = true;
+
+      var vid = container.querySelector('#sim-real-video');
+      if (vid) {
+        vid.muted = !!state.isMuted;
+        if (typeof vid.play === 'function') {
+          try {
+            var p = vid.play();
+            if (p && typeof p.catch === 'function') {
+              p.catch(function () {
+                // Se o navegador bloqueou autoplay com som, garante reprodução silenciosa
+                if (!vid.muted) {
+                  state.isMuted = true;
+                  vid.muted = true;
+                  try { vid.play().catch(function () {}); } catch (e2) {}
+                  updatePlayerVisuals();
+                }
+              });
+            }
+          } catch (e) { /* ambientes sem player de mídia */ }
+        }
+      }
+
       updatePlayerVisuals();
       playerInterval = setInterval(function () {
         if (!container.querySelector('#sim-video-stage')) {
@@ -1422,16 +1506,14 @@
       var scenes = getScenesContent();
       var sceneIdx = Math.min(3, Math.floor((state.currentTime / state.duration) * 4));
       var currentScene = scenes[sceneIdx] || scenes[0];
+      var isPresenterVideo = state.activeVideoId === 'apresentadora';
 
       stage.classList.toggle('is-playing', state.isPlaying);
 
-      var layers = stage.querySelectorAll('.sim-scene-layer');
-      layers.forEach(function (layer, i) {
-        layer.classList.toggle('is-active', i === sceneIdx);
-      });
-
       var tag = stage.querySelector('#sim-ov-scene-tag');
-      if (tag) tag.textContent = currentScene.room;
+      if (tag) {
+        tag.textContent = isPresenterVideo ? 'Apresentadora Real PT-BR' : currentScene.room;
+      }
 
       var cap = stage.querySelector('#sim-ov-caption-text');
       if (cap) {
@@ -1443,23 +1525,35 @@
       var cta = stage.querySelector('#sim-ov-cta');
       if (cta) cta.classList.toggle('is-finale', sceneIdx === 3);
 
-      // Avatar tela cheia aparece em destaque na abertura (cena 0) e fechamento (cena 3)
+      // Avatar PiP / Tela Cheia usa foto real; oculta quando o vídeo principal já é a Apresentadora PT-BR
       var avFull = stage.querySelector('#sim-avatar-full');
       if (avFull) {
-        var showFull = state.useAvatar && state.avatarMode === 'fullscreen' && (sceneIdx === 0 || sceneIdx === 3);
+        var showFull =
+          !isPresenterVideo &&
+          state.useAvatar &&
+          state.avatarMode === 'fullscreen' &&
+          (sceneIdx === 0 || sceneIdx === 3);
         avFull.style.display = showFull ? 'flex' : 'none';
       }
       var avPip = stage.querySelector('#sim-avatar-pip');
+      var showPip =
+        !isPresenterVideo &&
+        state.useAvatar &&
+        (state.avatarMode === 'pip' ||
+          (state.avatarMode === 'fullscreen' && sceneIdx !== 0 && sceneIdx !== 3));
       if (avPip) {
-        var showPip =
-          state.useAvatar &&
-          (state.avatarMode === 'pip' ||
-            (state.avatarMode === 'fullscreen' && sceneIdx !== 0 && sceneIdx !== 3));
         avPip.style.display = showPip ? 'flex' : 'none';
+      }
+      var capWrap = stage.querySelector('.sim-ov-captions');
+      if (capWrap) {
+        capWrap.classList.toggle('has-pip', showPip);
       }
 
       var playBtn = container.querySelector('#sim-btn-play');
-      if (playBtn) playBtn.textContent = state.isPlaying ? '⏸ Pausar' : '▶ Reproduzir Tour';
+      if (playBtn) playBtn.textContent = state.isPlaying ? '⏸ Pausar' : '▶ Reproduzir MP4';
+
+      var muteBtn = container.querySelector('#sim-btn-mute');
+      if (muteBtn) muteBtn.textContent = state.isMuted ? '🔇 Ativar Som' : '🔊 Som Ativo';
 
       var timeEl = container.querySelector('#sim-player-time');
       if (timeEl) timeEl.textContent = formatClock(state.currentTime) + ' / ' + formatClock(state.duration);
@@ -1868,12 +1962,27 @@
         })
         .join('');
 
+      var activeClip = getActiveClip();
+      var isPresenterVideo = state.activeVideoId === 'apresentadora';
+
       var showFullNow =
-        state.useAvatar && state.avatarMode === 'fullscreen' && (sceneIdx === 0 || sceneIdx === 3);
+        !isPresenterVideo &&
+        state.useAvatar &&
+        state.avatarMode === 'fullscreen' &&
+        (sceneIdx === 0 || sceneIdx === 3);
       var showPipNow =
+        !isPresenterVideo &&
         state.useAvatar &&
         (state.avatarMode === 'pip' ||
           (state.avatarMode === 'fullscreen' && sceneIdx !== 0 && sceneIdx !== 3));
+
+      var clipSwitcherHtml = SIM_VIDEO_CLIPS.map(function (clip) {
+        return (
+          '<button type="button" class="sim-clip-btn' + (clip.id === state.activeVideoId ? ' is-active' : '') + '" data-video-clip="' + escapeHtml(clip.id) + '">' +
+          escapeHtml(clip.label) +
+          '</button>'
+        );
+      }).join('');
 
       container.innerHTML =
         '<div class="sim-wrap">' +
@@ -1966,12 +2075,12 @@
         '<div id="sim-pipeline-body">' + renderPipelineInnerHtml() + '</div>' +
         '</section>' +
 
-        // ================= PAINEL 3: PLAYER + SEO + KIT DE ENTREGA =================
+        // ================= PAINEL 3: PLAYER MP4 REAL + SEO + KIT DE ENTREGA =================
         '<section class="card">' +
         '<div class="sim-panel-head">' +
         '<div>' +
-        '<h3 class="sim-panel-title"><span class="sim-step-num">3</span>Player do Vídeo Gerado + Site SEO + Kit do Cliente</h3>' +
-        '<p class="sim-sub">Alterne entre 9:16 Vertical (Reels/TikTok) e 16:9 Horizontal (YouTube/Site) e teste a entrega completa.</p>' +
+        '<h3 class="sim-panel-title"><span class="sim-step-num">3</span>Player do Vídeo Gerado (MP4 Real) + Site SEO + Kit do Cliente</h3>' +
+        '<p class="sim-sub">Vídeos reais em MP4 do Google Flow com overlays da Habitese: alterne entre 9:16 Vertical e 16:9 Horizontal ou troque o clipe real.</p>' +
         '</div>' +
         '<div class="pill-tabs" style="margin:0">' +
         '<button type="button" class="pill-btn' + (state.aspect === '9:16' ? ' active' : '') + '" data-aspect="9:16">📱 9:16 Vertical (Reels/TikTok)</button>' +
@@ -1980,30 +2089,25 @@
         '</div>' +
 
         '<div class="sim-player-layout' + (state.aspect === '16:9' ? ' is-wide' : '') + '">' +
-        // Coluna esquerda: Player animado
+        // Coluna esquerda: Seletor de MP4 Real + Player com Overlays
         '<div class="sim-player-shell">' +
+        '<div class="sim-clip-switcher">' + clipSwitcherHtml + '</div>' +
         '<div id="sim-video-stage" class="sim-stage' + (state.aspect === '16:9' ? ' is-16-9' : '') + (state.isPlaying ? ' is-playing' : '') + '">' +
-        [0, 1, 2, 3]
-          .map(function (i) {
-            return (
-              '<div class="sim-scene-layer' + (i === sceneIdx ? ' is-active' : '') + '" data-kb="' + (i % 2 === 0 ? 'a' : 'b') + '">' +
-              '<div class="sim-scene-kb">' + buildSceneSvg(i, state.brandId) + '</div>' +
-              '</div>'
-            );
-          })
-          .join('') +
+        '<video id="sim-real-video" class="sim-real-video" playsinline loop preload="metadata" poster="' + escapeHtml(activeClip.poster) + '"' + (state.isMuted ? ' muted' : '') + '>' +
+        '<source src="' + escapeHtml(activeClip.src) + '" type="video/mp4">' +
+        '</video>' +
         '<div class="sim-stage-vignette"></div>' +
 
-        // Avatar Tela Cheia (quando modo fullscreen nas cenas 0 e 3)
+        // Avatar Tela Cheia com foto fotorrealista real (cenas 0 e 3 quando fullscreen)
         '<div id="sim-avatar-full" class="sim-avatar-full" style="display:' + (showFullNow ? 'flex' : 'none') + '">' +
-        buildAvatarSvg(true) +
-        '<span class="badge badge-green" style="margin-top:0.5rem">Apresentador · consent_id OK</span>' +
+        '<img src="assets/images/avatar-apresentadora.jpg" alt="Apresentadora Virtual Habitese" class="sim-avatar-full-photo">' +
+        '<span class="badge badge-green">Apresentadora · consent_id OK</span>' +
         '</div>' +
 
         // Topo: Logo Habitese + Cena
         '<div class="sim-ov-top">' +
         '<div class="sim-brand-pill"><span class="sim-brand-dot" style="background:' + brand.accent + '"></span>' + escapeHtml(brand.shortName) + '</div>' +
-        '<span id="sim-ov-scene-tag" class="sim-scene-tag">' + escapeHtml(currentScene.room) + '</span>' +
+        '<span id="sim-ov-scene-tag" class="sim-scene-tag">' + escapeHtml(isPresenterVideo ? 'Apresentadora Real PT-BR' : currentScene.room) + '</span>' +
         '</div>' +
 
         // Tarja Preço / Bairro
@@ -2017,10 +2121,10 @@
         '<span id="sim-ov-caption-text" class="sim-caption-box">' + escapeHtml(currentScene.caption) + '</span>' +
         '</div>' +
 
-        // Overlay PiP Avatar
+        // Overlay PiP Avatar com foto real da apresentadora
         '<div id="sim-avatar-pip" class="sim-avatar-pip" style="display:' + (showPipNow ? 'flex' : 'none') + '">' +
         '<div class="sim-voice-bars"><span></span><span></span><span></span></div>' +
-        buildAvatarSvg(false) +
+        '<img src="assets/images/avatar-apresentadora.jpg" alt="Avatar PiP Habitese" class="sim-avatar-photo">' +
         '<div class="sim-avatar-badge">AVATAR OK</div>' +
         '</div>' +
 
@@ -2033,9 +2137,14 @@
         // Controles do player
         '<div class="sim-controls">' +
         '<div class="sim-controls-row">' +
+        '<div style="display:flex;gap:0.4rem;align-items:center;flex-wrap:wrap">' +
         '<button type="button" class="btn btn-primary" id="sim-btn-play" style="padding:0.42rem 0.85rem;font-size:0.82rem">' +
-        (state.isPlaying ? '⏸ Pausar' : '▶ Reproduzir Tour') +
+        (state.isPlaying ? '⏸ Pausar' : '▶ Reproduzir MP4') +
         '</button>' +
+        '<button type="button" class="btn btn-secondary" id="sim-btn-mute" style="padding:0.42rem 0.7rem;font-size:0.78rem">' +
+        (state.isMuted ? '🔇 Ativar Som' : '🔊 Som Ativo') +
+        '</button>' +
+        '</div>' +
         '<span id="sim-player-time" style="font-family:monospace;font-size:0.8rem;color:#cbd5e1">' +
         formatClock(state.currentTime) + ' / ' + formatClock(state.duration) +
         '</span>' +
@@ -2186,17 +2295,53 @@
       var resetBtn = container.querySelector('#sim-btn-reset');
       if (resetBtn) resetBtn.addEventListener('click', resetSimulation);
 
-      // Aspect ratio 9:16 / 16:9
-      container.querySelectorAll('[data-aspect]').forEach(function (btn) {
+      // Troca de clipe MP4 real (Google Flow)
+      container.querySelectorAll('[data-video-clip]').forEach(function (btn) {
         btn.addEventListener('click', function () {
-          state.aspect = btn.getAttribute('data-aspect');
+          var nextClipId = btn.getAttribute('data-video-clip');
+          if (!nextClipId) return;
+          stopPlayerTimer();
+          state.activeVideoId = nextClipId;
+          state.currentTime = 0;
+          if (nextClipId === 'apresentadora') {
+            state.isMuted = false;
+          }
           renderAll();
+          startPlayback(true);
+          toast('Vídeo real carregado: ' + getActiveClip().shortLabel + ' (Google Flow).', 'info');
         });
       });
 
-      // Play/Pause
+      // Aspect ratio 9:16 / 16:9
+      container.querySelectorAll('[data-aspect]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var wasPlaying = state.isPlaying;
+          stopPlayerTimer();
+          state.aspect = btn.getAttribute('data-aspect');
+          renderAll();
+          if (wasPlaying) startPlayback(false);
+        });
+      });
+
+      // Play/Pause (botão e clique no vídeo)
       var playBtn = container.querySelector('#sim-btn-play');
       if (playBtn) playBtn.addEventListener('click', togglePlayback);
+
+      var stageEl = container.querySelector('#sim-video-stage');
+      if (stageEl) {
+        stageEl.addEventListener('click', togglePlayback);
+      }
+
+      // Controle de Som (Mudo / Ativo)
+      var muteBtn = container.querySelector('#sim-btn-mute');
+      if (muteBtn) {
+        muteBtn.addEventListener('click', function () {
+          state.isMuted = !state.isMuted;
+          var vid = container.querySelector('#sim-real-video');
+          if (vid) vid.muted = !!state.isMuted;
+          updatePlayerVisuals();
+        });
+      }
 
       // Scrubber
       var scrubber = container.querySelector('#sim-scrubber');
@@ -2205,6 +2350,7 @@
           var rect = scrubber.getBoundingClientRect();
           var ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
           state.currentTime = ratio * state.duration;
+          syncVideoSeek(ratio);
           updatePlayerVisuals();
         });
       }
@@ -2214,6 +2360,7 @@
         btn.addEventListener('click', function () {
           var idx = Number(btn.getAttribute('data-jump-scene')) || 0;
           state.currentTime = idx * 6 + 0.1;
+          syncVideoSeek(state.currentTime / state.duration);
           updatePlayerVisuals();
         });
       });
@@ -2250,7 +2397,7 @@
         if (window.FabricaMVP && typeof window.FabricaMVP.openSeoPreviewModal === 'function') {
           window.FabricaMVP.openSeoPreviewModal();
         } else {
-          toast('Preview do Site SEO Habitese disponível na aba 1 (Landing & Pacotes).', 'info');
+          toast('Preview do Site SEO Habitese disponível na aba 2 (Landing & Pacotes).', 'info');
         }
       }
       var seoBtn1 = container.querySelector('#sim-open-seo-modal');

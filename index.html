@@ -19,7 +19,7 @@
   <header class="topbar" role="banner">
     <div class="container topbar-inner">
       <div class="topbar-row">
-        <a href="#landing" class="brand" id="brand-home-link" aria-label="Fábrica de Vídeos — Ir para o início">
+        <a href="#demo-real" class="brand" id="brand-home-link" aria-label="Fábrica de Vídeos — Ir para o início">
           <span class="brand-logo" aria-hidden="true">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
               <path d="M8 6.5v11l9.5-5.5L8 6.5z" fill="currentColor"/>
@@ -27,7 +27,7 @@
           </span>
           <span class="brand-text">
             <span class="brand-name">Fábrica de Vídeos</span>
-            <span class="brand-badge">MVP Executivo · Imóveis &amp; Escala</span>
+            <span class="brand-badge">MVP Executivo · Vídeos Reais &amp; Escala</span>
           </span>
         </a>
 
@@ -41,34 +41,38 @@
               <circle cx="12" cy="12" r="10"/>
               <polygon points="10 8 16 12 10 16 10 8" fill="currentColor" stroke="none"/>
             </svg>
-            Tour Guiado (6 passos)
+            Tour Guiado (7 passos)
           </button>
         </div>
       </div>
 
       <nav class="tab-nav" aria-label="Seções do MVP Executivo" role="tablist">
-        <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="landing">
+        <button type="button" class="tab-btn tab-btn-featured active" role="tab" aria-selected="true" data-tab="demo-real">
           <span class="tab-num">1</span>
+          <span class="tab-label">Vídeos &amp; Página Real</span>
+        </button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="landing">
+          <span class="tab-num">2</span>
           <span class="tab-label">Landing &amp; Pacotes</span>
         </button>
         <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="simulador">
-          <span class="tab-num">2</span>
+          <span class="tab-num">3</span>
           <span class="tab-label">Sistema Ao Vivo</span>
         </button>
         <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="agentes">
-          <span class="tab-num">3</span>
+          <span class="tab-num">4</span>
           <span class="tab-label">Agentes &amp; Fluxo</span>
         </button>
         <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="operacao">
-          <span class="tab-num">4</span>
+          <span class="tab-num">5</span>
           <span class="tab-label">Operação &amp; Redes</span>
         </button>
         <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="ferramentas">
-          <span class="tab-num">5</span>
+          <span class="tab-num">6</span>
           <span class="tab-label">Grátis vs. Pago</span>
         </button>
         <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="escala">
-          <span class="tab-num">6</span>
+          <span class="tab-num">7</span>
           <span class="tab-label">Escala &amp; Lucro</span>
         </button>
       </nav>
@@ -95,12 +99,12 @@
     </div>
   </footer>
 
-  <!-- Barra Flutuante do Tour Guiado (6 passos) -->
-  <aside id="guided-tour-bar" class="tour-bar" aria-label="Tour guiado de 6 passos" hidden>
+  <!-- Barra Flutuante do Tour Guiado (7 passos) -->
+  <aside id="guided-tour-bar" class="tour-bar" aria-label="Tour guiado de 7 passos" hidden>
     <div class="tour-bar-inner">
       <div class="tour-meta">
-        <span class="badge badge-indigo" id="tour-step-badge">Passo 1 de 6</span>
-        <strong class="tour-step-title" id="tour-step-title">1. Landing &amp; Pacotes</strong>
+        <span class="badge badge-indigo" id="tour-step-badge">Passo 1 de 7</span>
+        <strong class="tour-step-title" id="tour-step-title">1. Vídeos Reais &amp; Página do Cliente</strong>
       </div>
       <p class="tour-step-desc" id="tour-step-desc"></p>
       <div class="tour-controls">
@@ -124,6 +128,7 @@
   <script src="js/data.js"></script>
   <script src="js/simulator.js"></script>
   <script src="js/views-extra.js"></script>
+  <script src="js/client-experience.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

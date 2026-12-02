@@ -673,7 +673,7 @@ input[type="checkbox"] {
 }
 
 /* ==========================================================================
-   Topbar Fixa & Navegação em 6 Abas
+   Topbar Fixa & Navegação em 7 Abas
    ========================================================================== */
 
 .topbar {
@@ -771,10 +771,11 @@ input[type="checkbox"] {
 .tab-nav {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   overflow-x: auto;
   scrollbar-width: none;
   padding-bottom: 2px;
+  -webkit-overflow-scrolling: touch;
 }
 
 .tab-nav::-webkit-scrollbar {
@@ -785,14 +786,14 @@ input[type="checkbox"] {
   appearance: none;
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 8px 13px;
+  gap: 6px;
+  padding: 7px 10px;
   border-radius: 10px;
   border: 1px solid transparent;
   background: transparent;
   color: var(--text-muted);
   font-family: inherit;
-  font-size: 0.84rem;
+  font-size: 0.8rem;
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
@@ -805,20 +806,31 @@ input[type="checkbox"] {
   color: var(--text-primary);
 }
 
+.tab-btn-featured:not(.active) {
+  border-color: rgba(16, 185, 129, 0.25);
+  background: rgba(16, 185, 129, 0.06);
+  color: #d1fae5;
+}
+
 .tab-btn.active {
   background: linear-gradient(135deg, rgba(99, 102, 241, 0.22) 0%, rgba(16, 185, 129, 0.14) 100%);
   border-color: rgba(99, 102, 241, 0.45);
   color: #ffffff;
 }
 
+.tab-btn-featured.active {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.24) 0%, rgba(99, 102, 241, 0.22) 100%);
+  border-color: rgba(16, 185, 129, 0.52);
+}
+
 .tab-num {
-  width: 20px;
-  height: 20px;
+  width: 19px;
+  height: 19px;
   border-radius: 6px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   font-weight: 800;
   background: rgba(148, 163, 184, 0.15);
   color: var(--text-secondary);
@@ -827,6 +839,11 @@ input[type="checkbox"] {
 .tab-btn.active .tab-num {
   background: var(--indigo);
   color: #ffffff;
+}
+
+.tab-btn-featured.active .tab-num {
+  background: var(--emerald);
+  color: #052e16;
 }
 
 /* Main Stage */
@@ -1621,6 +1638,150 @@ body.tour-active .app-main {
 }
 
 /* ==========================================================================
+   Mídia Real — Players MP4 Responsivos & Miniaturas Fotorrealistas
+   ========================================================================== */
+
+.hero-media-card {
+  background: rgba(11, 16, 32, 0.88);
+  border: 1px solid rgba(16, 185, 129, 0.3);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: 0 18px 44px rgba(2, 6, 23, 0.55);
+}
+
+.real-video-frame {
+  position: relative;
+  border-radius: 13px;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  background: #060913;
+  border: 1px solid rgba(148, 163, 184, 0.24);
+}
+
+.real-video-el,
+.seo-real-video {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  background: #060913;
+}
+
+.real-photo-stage {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+.real-media-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.real-thumb-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.real-thumb-strip-4 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.real-thumb-btn {
+  appearance: none;
+  padding: 0;
+  border: 1.5px solid rgba(148, 163, 184, 0.22);
+  border-radius: 10px;
+  background: #0b1020;
+  overflow: hidden;
+  cursor: pointer;
+  position: relative;
+  aspect-ratio: 16 / 10;
+  transition: border-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+  text-align: left;
+}
+
+.real-thumb-btn:hover {
+  border-color: rgba(99, 102, 241, 0.65);
+  transform: translateY(-1px);
+}
+
+.real-thumb-btn.active {
+  border-color: var(--emerald);
+  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.28);
+}
+
+.real-thumb-btn img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.real-thumb-label {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 4px 6px;
+  background: linear-gradient(180deg, transparent 0%, rgba(6, 9, 19, 0.92) 100%);
+  color: #f8fafc;
+  font-size: 0.68rem;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.real-thumb-play-badge {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.92);
+  color: #052e16;
+  font-size: 0.62rem;
+  font-weight: 800;
+}
+
+.hero-mini-steps {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.hero-mini-step {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(23, 32, 56, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.12);
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+}
+
+.hero-mini-step strong {
+  color: var(--text-primary);
+  display: block;
+  font-size: 0.78rem;
+  line-height: 1.2;
+}
+
+/* ==========================================================================
    Responsividade (Tablet & Mobile WhatsApp 360px+)
    ========================================================================== */
 
@@ -1670,8 +1831,16 @@ body.tour-active .app-main {
   }
 
   .tab-btn {
-    padding: 7px 10px;
-    font-size: 0.79rem;
+    padding: 6px 9px;
+    font-size: 0.77rem;
+  }
+
+  .real-thumb-strip-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .hero-mini-steps {
+    grid-template-columns: 1fr;
   }
 
   .card,
