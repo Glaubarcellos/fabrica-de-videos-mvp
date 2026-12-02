@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fábrica de Vídeos — MVP Executivo | Imóveis &amp; Escala</title>
+  <meta name="description" content="MVP Web Interativo da Fábrica de Vídeos: transforme fotos de imóveis em Vídeos Tour, Avatar, Site SEO automático, Posts e Rascunhos de Anúncios com governança e margem de escala.">
+  <meta name="theme-color" content="#0b1020">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%236366f1'/%3E%3Cstop offset='100%25' stop-color='%2310b981'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpolygon points='25,19 47,32 25,45' fill='%23ffffff'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true"></div>
+
+  <!-- Barra de Navegação Fixa no Topo -->
+  <header class="topbar" role="banner">
+    <div class="container topbar-inner">
+      <div class="topbar-row">
+        <a href="#landing" class="brand" id="brand-home-link" aria-label="Fábrica de Vídeos — Ir para o início">
+          <span class="brand-logo" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+              <path d="M8 6.5v11l9.5-5.5L8 6.5z" fill="currentColor"/>
+            </svg>
+          </span>
+          <span class="brand-text">
+            <span class="brand-name">Fábrica de Vídeos</span>
+            <span class="brand-badge">MVP Executivo · Imóveis &amp; Escala</span>
+          </span>
+        </a>
+
+        <div class="topbar-actions">
+          <button type="button" class="btn btn-ghost btn-sm topbar-seo-btn" id="btn-topbar-seo">
+            <span class="dot-live" aria-hidden="true"></span>
+            Site SEO (Habitese)
+          </button>
+          <button type="button" class="btn btn-primary btn-sm" id="btn-start-tour">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"/>
+              <polygon points="10 8 16 12 10 16 10 8" fill="currentColor" stroke="none"/>
+            </svg>
+            Tour Guiado (6 passos)
+          </button>
+        </div>
+      </div>
+
+      <nav class="tab-nav" aria-label="Seções do MVP Executivo" role="tablist">
+        <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="landing">
+          <span class="tab-num">1</span>
+          <span class="tab-label">Landing &amp; Pacotes</span>
+        </button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="simulador">
+          <span class="tab-num">2</span>
+          <span class="tab-label">Sistema Ao Vivo</span>
+        </button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="agentes">
+          <span class="tab-num">3</span>
+          <span class="tab-label">Agentes &amp; Fluxo</span>
+        </button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="operacao">
+          <span class="tab-num">4</span>
+          <span class="tab-label">Operação &amp; Redes</span>
+        </button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="ferramentas">
+          <span class="tab-num">5</span>
+          <span class="tab-label">Grátis vs. Pago</span>
+        </button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="escala">
+          <span class="tab-num">6</span>
+          <span class="tab-label">Escala &amp; Lucro</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Conteúdo Principal -->
+  <main class="app-main" id="app-main">
+    <div class="container">
+      <div id="tab-root" class="tab-stage" role="tabpanel"></div>
+      <div id="chapter-nav" class="chapter-nav"></div>
+    </div>
+  </main>
+
+  <!-- Rodapé de Rigor e Governança -->
+  <footer class="app-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <strong>Fábrica de Vídeos</strong> · Piloto Comercial <strong>Habitese</strong> · Base Técnica Auditada em <span id="footer-updated-at">01/12/2026</span>
+      </div>
+      <p class="footer-notice" id="footer-rigor-notice">
+        Tarifas, licenças e versões foram confirmadas em páginas oficiais em 01/12/2026. Tempos de GPU, custos por vídeo e receitas na calculadora são projeções editáveis (medição real na Fase 1).
+      </p>
+    </div>
+  </footer>
+
+  <!-- Barra Flutuante do Tour Guiado (6 passos) -->
+  <aside id="guided-tour-bar" class="tour-bar" aria-label="Tour guiado de 6 passos" hidden>
+    <div class="tour-bar-inner">
+      <div class="tour-meta">
+        <span class="badge badge-indigo" id="tour-step-badge">Passo 1 de 6</span>
+        <strong class="tour-step-title" id="tour-step-title">1. Landing &amp; Pacotes</strong>
+      </div>
+      <p class="tour-step-desc" id="tour-step-desc"></p>
+      <div class="tour-controls">
+        <div class="tour-dots" id="tour-dots" aria-hidden="true"></div>
+        <div class="tour-buttons">
+          <button type="button" class="btn btn-secondary btn-sm" id="tour-prev">← Anterior</button>
+          <button type="button" class="btn btn-primary btn-sm" id="tour-next">Próximo →</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="tour-close">Fechar tour</button>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Modal Global do Preview do Site SEO (Habitese) -->
+  <div id="seo-modal-root"></div>
+
+  <!-- Pilha de Toasts -->
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Ordem obrigatória de scripts (sem type="module" para compatibilidade total file:// e https://) -->
+  <script src="js/data.js"></script>
+  <script src="js/simulator.js"></script>
+  <script src="js/views-extra.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
